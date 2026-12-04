@@ -286,6 +286,7 @@
         <div class="button-row">
           <button class="primary" type="button" onclick="calculateDose()">Calculate</button>
           <button class="secondary" type="button" onclick="resetForm()">Reset</button>
+          <button class="secondary" type="button" onclick="clearAll()">Clear All</button>
           <button class="secondary" type="button" onclick="copyResults()">Copy results</button>
         </div>
 
@@ -396,9 +397,25 @@ d = [-α/β + √((α/β)² + 4 × EQD2 × (2 + α/β) / n)] / 2
       return Number(value).toFixed(decimals);
     }
 
+    function clearAll() {
+      for (const id of ['eqd2', 'fractions', 'alphaBeta']) {
+        document.getElementById(id).value = '';
+      }
+      document.getElementById('rounding').value = '2';
+      calculateDose();
+    }
+
     function calculateDose() {
       clearError();
       setText('copyStatus', '');
+      for (const id of ['dosePerFraction', 'totalDose', 'bed', 'eqd2Check']) {
+        setText(id, '—');
+      }
+      const copyButton = document.querySelector('[onclick="copyResults()"]');
+      copyButton.disabled = true;
+      if (['eqd2', 'fractions', 'alphaBeta'].some(id => document.getElementById(id).value === '')) {
+        return;
+      }
 
       const eqd2 = getNumber('eqd2');
       const alphaBeta = getNumber('alphaBeta');
@@ -434,6 +451,7 @@ d = [-α/β + √((α/β)² + 4 × EQD2 × (2 + α/β) / n)] / 2
       setText('totalDose', `${format(totalDose, decimals)} Gy`);
       setText('bed', `${format(bed, decimals)} Gy`);
       setText('eqd2Check', `${format(eqd2Check, decimals)} Gy`);
+      copyButton.disabled = false;
     }
 
     function resetForm() {
